@@ -1,0 +1,224 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Alerta Sismica | Monitor</title>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<aside class="sidebar">
+  <div class="brand">⌁</div>
+  <nav aria-label="Navegación principal">
+    <a class="nav active" href="#inicio" data-view="inicio" title="Sismografo">⌂</a>
+    <a class="nav" href="#historial" data-view="historial" title="Historial">▤</a>
+    <a class="nav" href="#magnitudes" data-view="magnitudes" title="Magnitudes">∿</a>
+    <a class="nav" href="#datos" data-view="datos" title="Datos">⌕</a>
+  </nav>
+  <div class="side-bottom">⚙</div>
+</aside>
+<main>
+  <section class="view active-view" id="inicio">
+    <div class="topline">
+      <label class="search">
+        <span>⌕</span>
+        <input id="globalSearch" type="search" placeholder="Buscar zona o evento...">
+      </label>
+      <span class="live">
+        <i></i> EN LÍNEA
+      </span>
+    </div>
+
+    <h1 class="title-pill">Monitor de Actividad Sismica</h1>
+    <div class="alert-banner" id="alertBanner">
+      <div class="alert-icon">!</div><div>
+        <b id="alertTitle">Verificando alerta</b>
+        <small id="alertText">Conectando con los datos sismicos...</small>
+      </div>
+    </div>
+
+    <div class="location-line">
+      <div>
+        <h2>Estacion <span id="estacion">BAR</span></h2>
+        <small>Red <b id="red">CI</b> · Canal <b id="canal">BHZ</b></small>
+      </div>
+      <span class="status-chip" id="status">Cargando...</span>
+    </div>
+
+    <section class="stats">
+      <article class="stat">
+        <span>Magnitud / desviacion</span>
+        <strong id="peak">—</strong>
+        <small>Valor absoluto (cuentas)</small>
+      </article>
+
+      <article class="stat">
+        <span>Probabilidad de réplica</span>
+        <strong>—</strong>
+        <small>No disponible en el CSV</small>
+      </article>
+
+      <article class="stat">
+        <span>Umbral de alerta</span>
+        <strong id="threshold">—</strong>
+        <small>Cuentas</small>
+      </article>
+
+      <article class="stat">
+        <span>Muestras procesadas</span>
+        <strong id="points">—</strong>
+        <small><span id="original">—</span> originales</small>
+      </article>
+    </section>
+
+    <section class="panel chart-panel">
+      <div class="panel-heading">
+        <div>
+          <h2>Transmision en vivo de sismografo</h2>
+          <p>Amplitud maxima y minima por segundo</p>
+        </div>
+        <span class="tag">EN VIVO*</span></div>
+      <canvas id="signalChart"></canvas>
+      <p class="footnote">*Visualizacion de los datos registrados en el archivo proporcionado; no es una transmision en tiempo real.</p>
+    </section>
+    
+    <section class="panel map-panel">
+      <div class="panel-heading"><div>
+        <h2>Ubicacion de referencia</h2>
+        <p>Zona de Tijuana, Baja California</p>
+      </div></div><div id="map"></div>
+      <p class="footnote">El conjunto de datos no contiene coordenadas; el marcador es unicamente referencial.</p>
+    </section>
+
+  </section>
+
+  <section class="view" id="historial">
+    <h1 class="page-title">Historial de sismos</h1>
+    <label class="search history-search">
+      <span>⌕</span>
+      <input id="historySearch" type="search" placeholder="Buscar por zona...">
+    </label>
+    <div class="history-list" id="historyList">
+      <article class="history-card" data-search="tijuana baja california">
+        <span class="badge red">● ACTIVO</span>
+        <b>Zona: Tijuana</b>
+        <p>Tiempo: Hace 20 segundos</p>
+        <p>Duracion: En curso</p>
+        <p>Magnitud: Grado 8</p>
+        <small>Registro ilustrativo del prototipo</small>
+      </article>
+
+      <article class="history-card" data-search="ensenada baja california">
+        <span class="badge orange">● RECIENTE</span>
+        <b>Zona: Ensenada</b>
+        <p>Tiempo: Hace 4 horas</p>
+        <p>Duracion: 45 segundos</p>
+        <p>Magnitud: Grado 4</p>
+        <small>Registro ilustrativo del prototipo</small>
+      </article>
+
+      <article class="history-card" data-search="sinaloa">
+        <span class="badge orange">● RECIENTE</span>
+        <b>Zona: Sinaloa</b>
+        <p>Tiempo: Hace 1 dia</p>
+        <p>Duración: 1 minuto</p>
+        <p>Magnitud: Grado 5</p>
+        <small>Registro ilustrativo del prototipo</small>
+      </article>
+    </div>
+  </section>
+
+  <section class="view" id="magnitudes">
+    <h1 class="page-title">Magnitudes</h1>
+    <div class="magnitude-list">
+      <article class="magnitude-card green-card">
+        <div>
+          <h2>Ciudad de México</h2>
+          <small>México</small>
+        </div>
+        <span class="badge green">● ACTIVO</span>
+        <div class="magnitude-row">
+          <div class="ring">1.8</div>
+          <div class="coordinates">Coordenadas<br>
+            <b>19.4326° N, 99.1332° W</b>
+            <br>Profundidad: <b>8.4 km</b>
+          </div>
+        </div><div class="mini-chart">
+          <small>FUERZA DE SISMO</small>
+          <svg viewBox="0 0 300 38" preserveAspectRatio="none">
+            <polyline points="0,23 25,25 50,21 75,23 100,26 125,18 150,23 175,20 200,22 225,24 250,21 275,23 300,20"/>
+          </svg>
+        </div>
+      </article>
+
+      <article class="magnitude-card orange-card">
+        <div>
+          <h2>Santiago</h2>
+          <small>Chile</small>
+        </div>
+        <span class="badge orange">● ACTIVO</span>
+        <div class="magnitude-row"><div class="ring">4.1</div>
+        <div class="coordinates">Coordenadas<br>
+          <b>33.4489° S, 70.6693° W</b>
+          <br>Profundidad: <b>34.2 km</b>
+        </div>
+      </div>
+      <div class="mini-chart">
+        <small>FUERZA DE SISMO</small>
+        <svg viewBox="0 0 300 38" preserveAspectRatio="none">
+          <polyline points="0,24 25,29 50,15 75,25 100,8 125,30 150,20 175,27 200,15 225,26 250,17 275,25 300,20"/>
+        </svg>
+      </div>
+    </article>
+
+      <article class="magnitude-card red-card">
+        <div>
+          <h2>Tokyo</h2>
+          <small>Japon</small>
+        </div>
+        <span class="badge red">● EMERGENCIA</span>
+        <div class="magnitude-row"><div class="ring">7.3</div>
+        <div class="coordinates">Coordenadas<br>
+          <b>35.6762° N, 139.6503° E</b>
+          <br>Profundidad: <b>12.1 km</b>
+        </div>
+      </div>
+
+      <div class="mini-chart">
+        <small>FUERZA DE SISMO</small>
+        <svg viewBox="0 0 300 38" preserveAspectRatio="none">
+          <polyline points="0,12 25,31 50,3 75,29 100,2 125,35 150,7 175,30 200,5 225,32 250,9 275,25 300,13"/>
+        </svg>
+      </div>
+    </article>
+    </div>
+    <p class="footnote">Las ciudades, magnitudes y graficas de esta pantalla son ejemplos visuales del prototipo; no corresponden a eventos calculados con el CSV.</p>
+  </section>
+
+  <section class="view" id="datos">
+    <h1 class="page-title">Datos del procesamiento</h1>
+    <section class="panel">
+      <div class="panel-heading">
+        <div>
+          <h2>Resumen del archivo sismico</h2>
+          <p>Metadatos obtenidos del JSON</p>
+        </div>
+      </div>
+      <div class="meta-list" id="metadata"></div>
+    </section>
+
+    <section class="panel peak-panel">
+      <div class="panel-heading">
+        <div>
+          <h2>Ultimo pico detectado</h2>
+          <p>Registro calculado a partir del CSV</p>
+        </div>
+      </div>
+      <div class="peak-box" id="peakDetails">Esperando datos...</div>
+    </section>
+
+  </section>
+  <footer>Dashboard academico · Datos sismicos de demostracion</footer>
+</main>
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script><script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script><script src="app.js"></script>
+</body></html>
